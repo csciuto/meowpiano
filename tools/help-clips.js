@@ -139,6 +139,9 @@ class Clip {
 async function openApp(page) {
   await page.goto(`http://localhost:${PORT}/`);
   await page.waitForFunction(() => /click a key/.test(document.getElementById('status').textContent));
+  // on a phone the sound button covers the keys until tapped; the clips show playing, so start the sound first
+  const sound = page.locator('.sound-on');
+  if (await sound.isVisible()) { await sound.click(); await sound.waitFor({ state: 'hidden' }); }
   await page.evaluate(OVERLAY_JS, PHONE);
   await page.waitForTimeout(300);
 }

@@ -252,3 +252,10 @@ body::before {
   color: #FFE066; border-color: #FFE066; text-decoration: none; font-size: 9px; padding: 10px 12px; box-shadow: 0 0 10px rgba(255,224,102,0.35); }
 .btn-help:hover, .btn-help:focus-visible { background: #FFE066; color: #080B14; outline: none; }
 @media (max-width: 600px) { .btn-help { font-size: 7px; padding: 8px 9px; top: calc(8px + env(safe-area-inset-top, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); } }
+
+/* Touchscreens: until the keys are playable, a button over them turns the sound on (js/sound-button.js) */
+.sound-host { position: relative; max-width: 100vw; }
+.sound-on { position: absolute; inset: 0; z-index: 5; margin: 0; border: 2px solid rgba(255,45,120,0.6); border-radius: 18px;
+  background: rgba(22, 15, 42, 0.86); color: #FFE066; font: 12px/1.4 'Press Start 2P', monospace; cursor: pointer;
+  touch-action: manipulation; }
+.sound-on[hidden] { display: none; }

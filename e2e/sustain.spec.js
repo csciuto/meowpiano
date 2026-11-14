@@ -44,7 +44,9 @@ test('pedal release leaves notes whose keys are still down', async ({ page }) =>
 
 test('the top range plays its own samples at normal speed, not the middle ones twice as fast', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#keyboard').click({ position: { x: 5, y: 5 } }).catch(() => {});
+  const sound = page.locator('.sound-on');               // touchscreens: the sound button covers the keys at first
+  if (await sound.isVisible()) { await sound.click(); await expect(sound).toBeHidden(); }
+  else await page.locator('#keyboard').click({ position: { x: 5, y: 5 } }).catch(() => {});
   await page.keyboard.press('4');
   await page.keyboard.down('a');
   const read = () => page.evaluate(async () => {

@@ -3,6 +3,7 @@ import { NOTES, keyMap, noteMap, BASE_FREQS, TOP_MIDI } from './notes.js';
 import { initMidiIn } from './vendor/midi-in.js';
 import { keyFor } from './midi.js';
 import { boot, noteOn, noteOff, analyser, soundOn, wake } from './audio.js';
+import { soundButton } from './sound-button.js';
 import { initKeyboard } from './keyboard.js';
 import {
   setSustain,
@@ -113,6 +114,7 @@ const midiIn = initMidiIn(document.getElementById('btnMidiIn'), {
 window.__midiIn = midiIn.feed;   // test hook: bytes as if a keyboard sent them
 
 for (const ev of ['pointerdown', 'keydown']) document.addEventListener(ev, wake);
+soundButton(document.querySelector('.piano-wrap'));
 
 // ── Keyboard shortcuts ────────────────────────────────────────────────
 

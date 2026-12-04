@@ -108,6 +108,15 @@ describe('the Canon in D test file (songs/canon-in-d.mid, made by scripts/make-c
     expect(bends.at(-1).bend).toBe(0);
   });
 
+  it("help.html's Hear Canon in D link opens this song", async () => {
+    const { readSong } = await import('../js/song.js');
+    const html = readFileSync(new URL('../help.html', import.meta.url), 'utf8');
+    const song = await readSong(html.match(/#song=([\w-]+)">▶ Hear Canon/)[1]);
+    expect(song.settings.title).toBe('Canon in D');
+    expect(song.events.filter(e => e.type === 'on').length).toBe(588);
+    expect(song.events.filter(e => e.type === 'on').every(e => e.vel > 0.5 && e.vel < 0.75)).toBe(true);   // the file's dynamics
+  });
+
   it('every note is in D major, and all of it fits in one link', async () => {
     const pcs = new Set(all.events.filter(e => e.type === 'on').map(e => midiNote(e.freq) % 12));
     expect([...pcs].every(pc => [1, 2, 4, 6, 7, 9, 11].includes(pc))).toBe(true);
@@ -143,6 +152,16 @@ describe("the Brahms' Lullaby demo file (songs/brahms-lullaby.mid, made by scrip
     expect(Math.max(...vel)).toBeLessThan(85);
     const half = notes.length / 2, mean = a => a.reduce((s, v) => s + v, 0) / a.length;
     expect(mean(vel.slice(half))).toBeLessThan(mean(vel.slice(0, half)) - 5);
+  });
+
+  it("help.html's Hear Brahms' Lullaby link opens this song, dynamics included", async () => {
+    const { readSong } = await import('../js/song.js');
+    const html = readFileSync(new URL('../help.html', import.meta.url), 'utf8');
+    const song = await readSong(html.match(/#song=([\w-]+)">▶ Hear Brahms/)[1]);
+    expect(song.settings.title).toBe("Brahms' Lullaby");
+    const back = song.events.filter(e => e.type === 'on');
+    expect(back.length).toBe(notes.length);
+    expect(back.map(e => Math.round(e.vel * 127))).toEqual(notes.map(e => Math.round(e.vel * 127)));
   });
 });
 

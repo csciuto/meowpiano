@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to play Meow Piano</title>
+<meta name="description" content="A short guide to Meow Piano: playing, opening and saving MIDI files, recording, naming, sharing links, the sound settings and MIDI keyboards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  /* The piano's own palette and pixel face for headings and button names; a plain face for reading.
+     Layout: one reading column; each section pairs a few lines with a looping clip. */
+  :root {
+    --bg: #080B14;
+    --surface: #140F24;
+    --border: #2A1F44;
+    --text: #E6E0F5;
+    --dim: #A99BCF;
+    --pink: #FF2D78;
+    --purple: #AA88FF;
+    --cyan: #44DDFF;
+    --green: #44FF88;
+    --yellow: #FFE066;
+    --pixel: "Press Start 2P", ui-monospace, Menlo, monospace;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header, main, footer {
+    max-width: 960px; margin: 0 auto;
+    padding-left: max(20px, env(safe-area-inset-left, 0px));
+    padding-right: max(20px, env(safe-area-inset-right, 0px));
+  }
+  header { padding-block: 28px 10px; display: grid; gap: 12px; border-bottom: 1px solid var(--border); }
+  .back { font-size: 14px; color: var(--purple); text-decoration: none; }
+  .back:hover { text-decoration: underline; }
+  h1 { margin: 0; font: 20px/1.4 var(--pixel); color: var(--pink); text-shadow: 0 0 14px rgba(255,45,120,.55); text-wrap: balance; }
+  .lede { margin: 0; color: var(--dim); max-width: 66ch; }
+  .try { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 4px 0 2px; }
+  .try a { font: 10px/1 var(--pixel); text-decoration: none; padding: 12px 14px; border: 2px solid; border-radius: 8px; }
+  .try .hear { color: var(--bg); background: var(--green); border-color: var(--green); box-shadow: 0 0 14px rgba(68,255,136,.5); }
+  .try .get { color: var(--cyan); border-color: var(--cyan); }
+  .try a:hover { filter: brightness(1.15); }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; padding-bottom: 16px; }
+  nav.toc a { color: var(--dim); text-decoration: none; border-bottom: 1px dotted var(--dim); }
+  nav.toc a:hover { color: var(--text); }
+  main { padding-block: 16px 44px; display: grid; gap: 48px; }
+  section { display: grid; gap: 14px; scroll-margin-top: 16px; }
+  h2 { margin: 0; font: 13px/1.5 var(--pixel); color: var(--purple); letter-spacing: .5px; }
+  p { margin: 0; max-width: 68ch; }
+  ul { margin: 0; padding-left: 20px; max-width: 68ch; display: grid; gap: 5px; }
+  .ui { font: 10px/1 var(--pixel); color: var(--yellow); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 3px 6px; white-space: nowrap; }
+  kbd { font: 11px/1 ui-monospace, Menlo, monospace; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 2px 6px; }
+  figure { margin: 0; }
+  figure img { width: 100%; max-width: 900px; height: auto; display: block; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+  .tips { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; display: grid; gap: 10px; max-width: 76ch; }
+  footer { padding-block: 16px 32px; border-top: 1px solid var(--border); font-size: 13px; color: var(--dim); display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  footer a, main a { color: var(--purple); }
+  :focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="./">← Back to the piano</a>
+  <h1>How to play Meow Piano</h1>
+  <p class="lede">Every key is a real cat's meow, pitch-shifted. Play it, record it, open a song and share it as a link.</p>
+  <div class="try">
+    <a class="hear" href="./#song=7VM7j9tGECZpWQRP8SNGYAVQCiMIEAQ-EMKBEJZYLHaxoe5EShSXlEiuHggcQM01d407d0a6VGnzHwIkRf5DimuSdKlTpMwfCJBvKd_5zrk7P5sA3l3NDmfm-3ZmdtX6xjm58dFm78dPd778-uj46MHh0YPo9x_sv1rf3Txp_db6xDppWe_H-_GOxo1rhvWLfXFaV62X_qzN5tXE3p5Zb7FjbsX_RN2zzgp4G2XTrDfZXlO-mnjJe8D61bb-sK0_betv2_rHtr51rO8dgH9yvrK7to_Z7dr3sX18_9k3lJ7XabuO60U96YkObzOXOszlnoh6XHpMdChvh8wl1IEccC-Ag1C4QgJnALU9CODqQnX8cJe5fYqwMApEbxgRKSn3IhkKQVhHioBzQtuCDxgLQpezLqUBcRj1Qxbu4rtPOR14gocsjoLbB0MwRPJAUm8YgUSKoSCdSIJH8IiTthSg4kyywBUcbIwKGjicgZCGkoWNtc9oxKlnYkPOgjgCLzF89ECClxs-NhTgFTJNOYk4eKlBggIMjPf7NBAUvIRRGp6zghi8XEwmTARx70CCl9MDb4j0JOsPOxEHJyVRWyI1Hu5KV1AgSSAcjgbSM8uARp4kYApE0CPyIeW-FwpOWL8TcEHow_aA0QA9-oz2A_K5Q0MS7oYuo-g2IoFEv4nkdAIYIwZFiQ9QGBgMCR4CskUM6BcARM056IsJb6KbYLeLWMc3t9HnA3gj0ZN4DazDaRsNpbgtXNzgv-8FnvW1w75M-n4jGvmC9lx07bXf7WKd7jBf-_3i3vXh32p4-Gfq61gvU7HWp7ZTw7tQ8Uf1u75_TsGRb2SxfdNRfzts_8qvi5F2s69PTevLdfssZm22rbARcbV21UNYP3q02RweHh8_fvzkyVP7qf1zazst9wNrx7vj3Gtbt6xb7XuOdcfydu7aH960bmu1nSOdqUrHSulaJTpXo7HOClUtdDxRaqbrpUpSnc9hn-qsKkoVq8VI18kkU7meVXpcLGGZpErPlvNapc_iYCsVohAzMjGIyBQi0vmq0qvptByVscqqEQROTqpcx7UaF-A2-KJalDh_NlL1MkmzfK6BGk-LMl6McLCaVcu4TtW8TvQqmeZ5qZG2MrCxgRXawBYGNlEGNluMDG9RZgZfzSq1jGODV6tET_Pa4JOm7NzgAddJOjb4YjxVRbkwsAmqXcYzA1uuEjXNUwMzvGVWjLJqUakY6FrN0EcwjJMU9eTzyUyvljodT-eropyqErlkSELHSKNexonK0bzxtu6yWoxUjBJxlvGlSuXzGkWi-rwotenPJCvQ-MUSZ6Vo0WldqilMN4Wdr0w1peltadt4k68yCWuT8POMlUlZm5TVrKE1V71NBpeMLEEL9IU3s7-_P_8X">▶ Hear Canon in D</a>
+    <a class="get" href="songs/canon-in-d.mid" download>⤓ canon-in-d.mid</a>
+  </div>
+  <div class="try">
+    <a class="hear" href="./#song=Y2lhOsMskmK0QYnfqSgxI7dYXcGnNCcnManydz_jMcZOpmOMfxgZGI4B8XAA2xijoxm2Mm5jZADS26D0VkaI-DYQzRAdBWNAVURFM8AltzFuRdGK4EMRptnbkBSAbUI1GsEHyiIcARVANgruMEyzkZ0NUxCF1ZWHGBnOg-LS2tqOVdJaFELaObM6SSo5OEjayVoqW9tIWkIoIKnvJOlgJ-uk7MwqqaVk7swl7SBnA9ZibgNU7KBsh0XcGqjPHGE4Da1Q0tZezXiPMVQ7FE6H3mNsYAwF06FQfiiyvPY9Ru1QIEDXh6SfCGnG1bhkaWr5K2ACSUxkXM8CgnZ2fmY6DjoOMNJNB0I6IFEQ0sFNx00HVTFMFSFxB31VI1UjGGmhCiGNkCgIaWShaqGKqhimCp-4oiIA">▶ Hear Brahms' Lullaby</a>
+    <a class="get" href="songs/brahms-lullaby.mid" download>⤓ brahms-lullaby.mid</a>
+  </div>
+  <nav class="toc" aria-label="Sections">
+    <a href="#play">Playing</a>
+    <a href="#open">Opening a song</a>
+    <a href="#transport">Play, pause, skip</a>
+    <a href="#record">Recording</a>
+    <a href="#share">Sharing and saving</a>
+    <a href="#sound">The sound</a>
+    <a href="#midi">A MIDI keyboard</a>
+    <a href="#tips">Good to know</a>
+  </nav>
+</header>
+
+<main>
+  <section id="play">
+    <h2>Playing</h2>
+    <ul>
+      <li>Click the keys, or use the computer keys printed on them (<kbd>A</kbd> is C).</li>
+      <li><kbd>Space</kbd> or <span class="ui">SUSTAIN</span> is the pedal: notes keep sounding after you let go.</li>
+      <li>Drag the <span class="ui">PITCH</span> wheel, or hold <kbd>↑</kbd> <kbd>↓</kbd>, to bend up to two semitones. Let go and it springs back.</li>
+      <li><kbd>1</kbd>–<kbd>4</kbd> pick the octave; the label above the keys shows the range.</li>
+    </ul>
+    <figure>
+      <picture>
+        <source media="(max-width: 600px)" srcset="help/phone/play.webp" width="618" height="900">
+        <img src="help/play.webp" alt="Clicking C, E and G; pressing A, D, G and K on the computer keyboard; holding Space to sustain a chord while dragging the pitch wheel up, which springs back; pressing 4 moves up an octave." width="900" height="480" loading="lazy">
+      </picture>
+    </figure>
+  </section>
+
+  <section id="open">
+    <h2>Opening a song</h2>
+    <p><span class="ui">OPEN</span> reads a MIDI file (<kbd>.mid</kbd>), such as the Canon above. Each
+      instrument in it gets a checkbox; uncheck one to leave it out. Drums start unchecked.</p>
+    <figure>
+      <picture>
+        <source media="(max-width: 600px)" srcset="help/phone/open.webp" width="618" height="900">
+        <img src="help/open.webp" alt="Clicking OPEN loads Canon in D: Violin I, II and III and Basso continuo appear with checkboxes; unchecking Violin II and III leaves fewer notes; checking them again brings them back." width="900" height="480" loading="lazy">
+      </picture>
+    </figure>
+  </section>
+
+  <section id="transport">
+    <h2>Play, pause, skip</h2>
+    <ul>
+      <li><span class="ui">PLAY</span> becomes <span class="ui">PAUSE</span> while a song plays. <span class="ui">STOP</span> goes back to the start.</li>
+      <li><span class="ui">◀◀ 10</span> and <span class="ui">10 ▶▶</span> jump ten seconds. Drag the bar to go anywhere.</li>
+      <li>Keys light green as the song plays. Notes below or above the keys in view are counted at the edges
+        (<span class="ui">◀ 1</span>); change the octave to see them.</li>
+    </ul>
+    <figure>
+      <picture>
+        <source media="(max-width: 600px)" srcset="help/phone/transport.webp" width="618" height="900">
+        <img src="help/transport.webp" alt="Playing Canon in D: the bass plays below the keys in view, shown as one note to the left; pressing 1 moves the view down two octaves and the bass key lights; dragging the bar jumps to the middle; 10 forward skips ahead; PAUSE stops." width="900" height="480" loading="lazy">
+      </picture>
+    </figure>
+  </section>
+
+  <section id="record">
+    <h2>Recording</h2>
+    <p><span class="ui">REC</span> (or <kbd>Enter</kbd>) records the keys, the pedal and the wheel;
+      <span class="ui">STOP</span> ends it. Click <i>untitled</i> to give it a name.</p>
+    <figure>
+      <picture>
+        <source media="(max-width: 600px)" srcset="help/phone/record.webp" width="618" height="900">
+        <img src="help/record.webp" alt="Clicking REC, playing a few notes and a sustained chord, clicking STOP, typing First meow as the name, and playing it back." width="900" height="480" loading="lazy">
+      </picture>
+    </figure>
+  </section>
+
+  <section id="share">
+    <h2>Sharing and saving</h2>
+    <ul>
+      <li><span class="ui">SHARE</span> copies a link with the whole song in it: notes, pedal, wheel, sound and
+        name. Nothing is uploaded; whoever opens the link hears it.</li>
+      <li><span class="ui">SAVE</span> writes a MIDI file you can open here again or in other music software.</li>
+      <li><span class="ui">TEXT</span> writes the same song as lines you can read and edit: a time, a note, how long
+        it is held. <span class="ui">OPEN</span> reads those too, so a song can be written by hand:
+        <kbd>0 C4+E4+G4 1.5</kbd> is a C chord held a second and a half.</li>
+    </ul>
+    <figure>
+      <picture>
+        <source media="(max-width: 600px)" srcset="help/phone/share.webp" width="618" height="900">
+        <img src="help/share.webp" alt="With Canon in D open, clicking SHARE shows LINK COPIED; clicking SAVE shows MIDI SAVED." width="900" height="480" loading="lazy">
+      </picture>
+    </figure>
+  </section>
+
+  <section id="sound">
+    <h2>The sound</h2>
+    <p>The <span class="ui">▶</span> tab beside the keys opens the settings. <span class="ui">IN</span> and
+      <span class="ui">OUT</span> pick the part of the meow that holds while a key is down; <span class="ui">GRAIN</span>
+      and <span class="ui">SCATTER</span> change its texture; <span class="ui">A4</span> tunes the whole piano
+      (440 is standard).</p>
+    <figure>
+      <picture>
+        <source media="(max-width: 600px)" srcset="help/phone/sound.webp" width="618" height="900">
+        <img src="help/sound.webp" alt="Opening the settings panel, dragging the OUT handle later in the meow, playing a note, then dragging A4 lower and playing it again." width="900" height="480" loading="lazy">
+      </picture>
+    </figure>
+  </section>
+
+  <section id="midi">
+    <h2>A MIDI keyboard</h2>
+    <p>Plug one in and press <span class="ui">MIDI IN</span>. Its keys, pitch wheel and sustain pedal play the
+      piano and record like everything else, with no limit on keys held at once. Chrome, Edge or Firefox; Safari
+      has no MIDI. The keyboard's own octave buttons move its notes. Press <span class="ui">MIDI IN</span> again to turn it off,
+      so the keyboard plays only your other music app.</p>
+  </section>
+
+  <section id="tips" class="tips">
+    <h2>Good to know</h2>
+    <ul>
+      <li>A link fits about five minutes of playing, less if it's busy. A longer song's link keeps its last
+        part, and the status warns you (<span class="ui">LINK: LAST 4:51</span>). <span class="ui">SAVE</span>
+        keeps everything.</li>
+      <li>Laptop keyboards register only a few keys at once, so big chords plus <kbd>↑</kbd> can drop
+        notes. Hold the chord with <kbd>Space</kbd> and let go of the keys, or use a MIDI keyboard.</li>
+      <li>The computer keys and the mouse play at one loudness. A MIDI keyboard plays louder the harder you hit it, and a MIDI file keeps its own dynamics.</li>
+      <li>Sound starts after your first click or key press on the page.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <a href="./">Back to the piano</a>
+  <a href="https://github.com/csciuto/meowpiano/blob/main/ARCHITECTURE.md">How it's built</a>
+  <a href="https://github.com/csciuto/meowpiano">Source on GitHub</a>
+  <span>Questions: corey.sciuto+meow@gmail.com</span>
+  <a href="https://corey.sciu.to/projects/">More projects</a>
+  <span class="version" title="Version">dev</span>
+</footer>
+</body>
+</html>

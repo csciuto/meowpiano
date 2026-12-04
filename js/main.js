@@ -1,5 +1,7 @@
 import { state } from './state.js';
 import { NOTES, keyMap, noteMap, BASE_FREQS, TOP_MIDI } from './notes.js';
+import { initMidiIn } from './vendor/midi-in.js';
+import { keyFor } from './midi.js';
 import { boot, noteOn, noteOff, analyser, soundOn, wake } from './audio.js';
 import { soundButton } from './sound-button.js';
 import { initKeyboard } from './keyboard.js';
@@ -73,6 +75,33 @@ function off(n) {
   }
   refreshDisplay();
 }
+
+// ── A MIDI keyboard ───────────────────────────────────────────────────
+// Each MIDI note gets a piano key at its own pitch (two octaves of one note use two keys, so neither cuts
+// the other off); the key lights up and the note records like any other.
+
+const midiHeld = {};   // MIDI note → the key playing it
+const midiIn = initMidiIn(document.getElementById('btnMidiIn'), {
+  noteOn(m, vel) {
+    if (m > TOP_MIDI) return;   // above C7: no meow up there
+    if (midiHeld[m]) off(midiHeld[m]);
+    const k = keyFor(m, new Set(Object.keys(state.liveVoices)));
+    const n = { ...noteMap[k.note], freq: BASE_FREQS[k.note] * Math.pow(2, k.oct), fixed: true, vel };
+    midiHeld[m] = n;
+    boot().then(() => on(n));
+  },
+  noteOff(m) { const n = midiHeld[m]; if (n) { delete midiHeld[m]; off(n); } },
+  sustain(down) { if (down !== state.sustain) { setSustain(down); updateSustainUI(); } },
+  bend: v => midiBend(Math.round(v * 200) / 100),      // the wheel bends two semitones each way; whole cents
+  allOff() {   // MIDI turned off: let go of everything it was holding
+    for (const m of Object.keys(midiHeld)) this.noteOff(m);
+    if (state.sustain) { setSustain(false); updateSustainUI(); }
+    midiBend(0);
+  },
+  status: text => setStatus(text + (text.endsWith('connected') && !soundOn() ? ' · click once for sound' : '')),
+  active(on) { document.getElementById('btnMidiIn').setAttribute('aria-pressed', String(on)); },
+}, { storageKey: 'meowpiano.midiIn' });
+window.__midiIn = midiIn.feed;   // test hook: bytes as if a keyboard sent them
 
 for (const ev of ['pointerdown', 'keydown']) document.addEventListener(ev, wake);
 soundButton(document.querySelector('.piano-wrap'));

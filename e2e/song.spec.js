@@ -110,7 +110,7 @@ test('Clear removes the take and the link', async ({ page }) => {
   expect(page.url()).not.toContain('#song=');
 });
 
-test('name a recording: the link carries it @desktop', async ({ page, context }) => {
+test('name a recording: the link and the saved file carry it @desktop', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.keyboard.press('Enter');
   for (const k of ['a', 'g']) { await page.keyboard.down(k); await page.waitForTimeout(100); await page.keyboard.up(k); }
@@ -131,4 +131,10 @@ test('name a recording: the link carries it @desktop', async ({ page, context })
   await other.goto(page.url());
   await expect(other.locator('#status')).toHaveText(/^Silas sings: a test · 0:0\d · press PLAY$/);
   await expect(other.locator('#songName')).toHaveValue('Silas sings: a test');
+
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#btnSave').click()]);
+  expect(download.suggestedFilename()).toBe('Silas sings a test.mid');
+  const { fromMidi } = await import('../js/midi.js');
+  const { readFileSync } = await import('node:fs');
+  expect(fromMidi(new Uint8Array(readFileSync(await download.path()))).title).toBe('Silas sings: a test');
 });

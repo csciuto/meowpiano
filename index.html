@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meow Piano</title>
+  <meta name="description" content="A piano where every key is a real cat&#x27;s meow: play it from a MIDI keyboard, open and save MIDI files, and share recordings as links.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://corey.sciu.to/meowpiano/">
+  <meta property="og:title" content="Meow Piano">
+  <meta property="og:description" content="A piano where every key is a real cat&#x27;s meow: play it from a MIDI keyboard, open and save MIDI files, and share recordings as links.">
+  <meta property="og:image" content="https://corey.sciu.to/meowpiano/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="app">
+  <div>
+    <h1 class="title">&#x1F431; MEOW PIANO &#x1F431;</h1>
+    <div class="subtitle">featuring: silas (real cat, real meows)</div>
+  </div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+    <canvas id="waveCanvas" width="300" height="50"></canvas>
+    <div class="active-notes" id="activeNotes"></div>
+  </div>
+  <div class="piano-settings-row">
+    <div class="piano-wrap" tabindex="0" role="region" aria-label="Piano keys">
+      <div class="piano-and-wheel">
+        <div>
+          <div class="octave-row"><span class="more" id="lowMore" aria-hidden="true"></span><div class="octave-bar">C4 &lt;------- C5 -------&gt; C6</div><span class="more" id="highMore" aria-hidden="true"></span></div>
+          <div class="keyboard" id="keyboard"></div>
+        </div>
+        <div class="pitch-wheel-wrap">
+          <div class="pitch-wheel-label">PITCH</div>
+          <div class="pitch-wheel-track" id="pitchTrack">
+            <div class="pitch-wheel-notch"></div>
+            <div class="pitch-wheel-thumb" id="pitchThumb"></div>
+          </div>
+          <div class="pitch-wheel-val" id="pitchVal">0</div>
+        </div>
+      </div>
+    </div>
+    <!-- Tab button sits at keyboard level, between the piano box and the settings panel -->
+    <button id="btnLoopEdit" class="settings-tab">&#x25B6;</button>
+    <!-- Settings panel: hidden by default, opens to the right of the tab -->
+    <div id="loopPanel" class="settings-panel" style="display:none">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span style="font-size:7px;color:#8173AB;letter-spacing:1px">OCTAVE</span>
+        <div style="display:flex;gap:4px" id="octaveBtns">
+          <button class="btn" id="oct-2" style="font-size:7px;padding:6px 8px;color:#AA88FF;border-color:#AA88FF">-2</button>
+          <button class="btn" id="oct-1" style="font-size:7px;padding:6px 8px;color:#AA88FF;border-color:#AA88FF">-1</button>
+          <button class="btn" id="oct0"  style="font-size:7px;padding:6px 8px;color:#080B14;border-color:#AA88FF;background:#AA88FF">0</button>
+          <button class="btn" id="oct1"  style="font-size:7px;padding:6px 8px;color:#AA88FF;border-color:#AA88FF">+1</button>
+        </div>
+      </div>
+      <div style="font-size:6px;color:#8373A4;letter-spacing:1px">LOOP IN / OUT</div>
+      <canvas id="loopCanvas" width="240" height="48"></canvas>
+      <div style="padding:0 14px">
+        <div id="sliderTrack" style="position:relative;width:100%;height:28px;cursor:pointer">
+          <div style="position:absolute;top:12px;left:0;right:0;height:4px;background:#2A1F44;border-radius:2px"></div>
+          <div id="sliderFill" style="position:absolute;top:12px;height:4px;background:#FF2D78;border-radius:2px"></div>
+          <div id="handleStart" style="position:absolute;top:2px;width:24px;height:24px;background:#FF2D78;border-radius:50%;cursor:grab;transform:translateX(-50%);box-shadow:0 0 8px rgba(255,45,120,0.8);display:flex;align-items:center;justify-content:center">
+            <span style="font-size:5px;color:#fff;pointer-events:none">IN</span>
+          </div>
+          <div id="handleEnd" style="position:absolute;top:2px;width:24px;height:24px;background:#AA88FF;border-radius:50%;cursor:grab;transform:translateX(-50%);box-shadow:0 0 8px rgba(170,136,255,0.8);display:flex;align-items:center;justify-content:center">
+            <span style="font-size:5px;color:#fff;pointer-events:none">OUT</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:7px;color:#8173AB;letter-spacing:1px;white-space:nowrap">XFADE</span>
+        <input type="range" id="crossfadeSlider" min="0" max="0.1" step="0.005" value="0.02"
+               style="flex:1;accent-color:#AA88FF;min-width:0">
+        <span style="font-size:7px;color:#BB99FF;width:36px;text-align:right" id="crossfadeLbl">20ms</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:7px;color:#8173AB;letter-spacing:1px;white-space:nowrap">GRAIN</span>
+        <input type="range" id="grainSlider" min="0.02" max="0.2" step="0.01" value="0.1"
+               style="flex:1;accent-color:#44DDFF;min-width:0">
+        <span style="font-size:7px;color:#44DDFF;width:36px;text-align:right" id="grainLbl">100ms</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:7px;color:#8173AB;letter-spacing:1px;white-space:nowrap">SCATTER</span>
+        <input type="range" id="scatterSlider" min="0" max="0.8" step="0.05" value="0.5"
+               style="flex:1;accent-color:#AA88FF;min-width:0">
+        <span style="font-size:7px;color:#BB99FF;width:36px;text-align:right" id="scatterLbl">50%</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <label for="tuneSlider" style="font-size:7px;color:#8173AB;letter-spacing:1px;white-space:nowrap">A4</label>
+        <input type="range" id="tuneSlider" min="415" max="466" step="1" value="440"
+               style="flex:1;accent-color:#FFE066;min-width:0">
+        <span style="font-size:7px;color:#FFE066;width:36px;text-align:right" id="tuneLbl">440Hz</span>
+      </div>
+      <div style="display:flex;gap:12px;justify-content:center;align-items:center">
+        <span style="font-size:7px;color:#FF7BAC">IN: <span id="lblStart">0.26</span>s</span>
+        <span style="font-size:7px;color:#BB99FF">OUT: <span id="lblEnd">0.46</span>s</span>
+        <button class="btn" id="btnCopyLoop" style="font-size:5px;padding:3px 6px;color:#8173AB;border-color:#8173AB">&#x29C9; COPY</button>
+      </div>
+    </div>
+  </div>
+  <div id="status" class="status"></div>
+  <div class="controls">
+    <div class="ctl-group">
+      <button class="btn" id="btnSustain" style="font-size:8px;padding:10px 14px;color:#44DDFF;border-color:#44DDFF;letter-spacing:1px">SUSTAIN</button>
+    </div>
+  </div>
+  <div class="key-guide">
+    WHITE: <span>A S D F G H J K L ; ' Z X C V</span><br>
+    BLACK: <span>W E &nbsp; T Y U &nbsp; O P &nbsp; [ ] \</span><br>
+    <span>SPACE</span> = SUSTAIN<br>
+    <span>&uarr; &darr;</span> = BEND &nbsp;&nbsp; <span>1&ndash;5</span> = OCTAVE
+  </div>
+  <p class="credit">
+    Meow: <a href="https://commons.wikimedia.org/wiki/File:Meow.ogg">&ldquo;My cat Silas meowing&rdquo;</a>
+    by Dan Crosby, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, pitch-shifted.<br>
+    Questions: corey.sciuto+meow@gmail.com · <a href="https://corey.sciu.to/projects/">More projects</a>
+  </p>
+</main>
+<footer class="version-label"><span class="version" title="Version">dev</span></footer>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

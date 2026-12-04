@@ -2,6 +2,8 @@ import { state } from '../state.js';
 import { noteMap } from '../notes.js';
 import { pbSustainOn, pbSustainOff, pbNoteOn, pbNoteOff, stopAllPbVoices, boot } from '../audio.js';
 import { playable, songText, readSong, fitSong, stateAt, fmtTime, LINK_CAP } from '../song.js';
+import { fromMidi, toMidi } from '../midi.js';
+import { toText, fromText, isSongText } from '../songtext.js';
 import { renderWheel } from './wheel.js';
 import { _renderHandles } from './loop.js';
 
@@ -56,12 +58,13 @@ export function initTransport(onRefresh, onStatus) {
   const $ = id => document.getElementById(id);
   const btnRecord = $('btnRecord'), btnPlay = $('btnPlay'), btnLoop = $('btnLoop'), btnStop = $('btnStop');
   const btnBack = $('btnBack'), btnFwd = $('btnFwd'), btnClear = $('btnClear');
-  const btnShare = $('btnShare');
+  const btnOpen = $('btnOpen'), btnSave = $('btnSave'), btnText = $('btnText'), btnShare = $('btnShare');
   const seek = $('seek'), songName = $('songName');
   _status = onStatus;
 
   // the take: what's loaded or just recorded, where it came from, and its link (made when first shared)
   let take = { kind: 'none' }, evs = [], total = 0, pos = 0, pbStart = 0, watch = null, recSettings = null;
+  let midiFile = null, fileName = '';
 
   function setTake(events, end, info) {
     state.recEvents = events; state.recEnd = end;
@@ -70,7 +73,7 @@ export function initTransport(onRefresh, onStatus) {
     total = Math.max(end || 0, evs.reduce((m, e) => Math.max(m, e.t), 0));
     pos = 0;
     const has = events.some(e => e.type === 'on');
-    for (const b of [btnPlay, btnLoop, btnBack, btnFwd, btnShare]) b.disabled = !has;
+    for (const b of [btnPlay, btnLoop, btnBack, btnFwd, btnSave, btnText, btnShare]) b.disabled = !has;
     seek.hidden = !has;
     songName.hidden = !has;
     songName.value = take.title || '';
@@ -80,6 +83,8 @@ export function initTransport(onRefresh, onStatus) {
   _setTake = setTake;
   function clearTake() {
     setTake([], 0, { kind: 'none' });
+    midiFile = null; fileName = '';
+    $('parts').hidden = true; $('partList').textContent = '';
     btnPlay.classList.remove('ready');
     if (location.hash) history.replaceState(null, '', location.pathname);
   }
@@ -223,6 +228,94 @@ export function initTransport(onRefresh, onStatus) {
     onStatus((copied ? 'link copied' : 'link in the address bar') + part + ' · ' + url.length.toLocaleString('en-US') + ' chars');
     popup('shareToast', (copied ? 'LINK COPIED!' : 'LINK IN ADDRESS BAR') + (l.cut ? ' · LAST ' + fmtTime(l.len) : ''), l.cut ? 4000 : 2600);
   });
+
+  // ── files ──
+  // SAVE writes a MIDI file, for other music programs; TEXT writes the same song as lines a person can read and edit
+  function download(blob, ext) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    const safe = (take.title || '').replace(/[\\/:*?"<>|]+/g, '').trim();
+    a.download = (safe ? safe + (take.kind === 'file' ? ' (meow)' : '')
+      : 'meowpiano-' + new Date().toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '-')) + ext;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    onStatus('saved ' + a.download);
+  }
+  btnSave.addEventListener('click', () => {
+    if (!state.recEvents.length) return;
+    const bytes = toMidi(state.recEvents, state.recEnd, { ...settingsNow(), title: take.title || undefined });
+    download(new Blob([bytes], { type: 'audio/midi' }), '.mid');
+    popup('saveToast', 'MIDI SAVED!', 2600);
+  });
+  btnText.addEventListener('click', () => {
+    if (!state.recEvents.length) return;
+    const text = toText(state.recEvents, state.recEnd, { ...settingsNow(), title: take.title || undefined });
+    download(new Blob([text], { type: 'text/plain' }), '.txt');
+    popup('textToast', 'TEXT SAVED!', 2600);
+  });
+
+  // OPEN: a MIDI file becomes the take; with more than one instrument, choose which to play
+  const parts = $('parts'), partList = $('partList'), fileInput = $('midiFile');
+  btnOpen.addEventListener('click', () => {
+    if (state.isRec) return;
+    fileInput.value = ''; fileInput.click();
+  });
+  fileInput.addEventListener('change', async () => {
+    const f = fileInput.files[0];
+    if (!f) return;
+    let file;
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    const asText = /\.txt$/i.test(f.name) || isSongText(new TextDecoder().decode(bytes.subarray(0, 64)));
+    if (asText) {
+      // a song as text (TEXT writes these; they can be written by hand too): a bad line is named
+      try { file = fromText(new TextDecoder().decode(bytes)); } catch (e) { onStatus("couldn't read that song: " + e.message); return; }
+      if (!file.parts.length) { onStatus('no notes in that song'); return; }
+    } else try { file = fromMidi(bytes); } catch (_) {
+      // a web page saved as .mid (GitHub's file view, say) is the usual mix-up
+      const page = /^\s*<(!doctype|html)/i.test(new TextDecoder().decode(bytes.subarray(0, 64)));
+      onStatus(page ? 'that file is a saved web page, not MIDI' : "couldn't read that MIDI file");
+      return;
+    }
+    if (!file.parts.length) { onStatus('no notes in that MIDI file'); return; }
+    halt();
+    clearTake();
+    midiFile = file; fileName = f.name.replace(/\.(midi?|txt)$/i, '');
+    if (file.settings) applySettings({ ...settingsNow(), ...file.settings });
+    for (const p of file.parts) {
+      const label = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'checkbox'; box.value = p.id; box.checked = !p.drums;
+      box.addEventListener('change', () => { halt(); useParts(); });
+      const count = document.createElement('span');
+      count.className = 'count'; count.textContent = '· ' + p.notes;
+      label.append(box, p.name + ' ', count);
+      partList.append(label);
+    }
+    parts.hidden = file.parts.length < 2;
+    useParts();
+    popup('playToast', 'SONG LOADED · ' + fmtTime(state.recEnd), 5000);
+    btnPlay.classList.add('ready');
+  });
+  function useParts() {
+    if (!midiFile) return;
+    let ids = [...partList.querySelectorAll('input:checked')].map(b => b.value);
+    if (midiFile.parts.length === 1) ids = [midiFile.parts[0].id];
+    const { events, end } = midiFile.build(ids);
+    // a name typed for this file stays when instruments change
+    setTake(events, end, { kind: 'file', title: take.kind === 'file' ? take.title : (midiFile.title || fileName) });
+    if (location.hash) history.replaceState(null, '', location.pathname);
+    const notes = events.filter(e => e.type === 'on').length;
+    const line = (take.title || fileName) + ' · ' + fmtTime(end) + ' · ' + notes.toLocaleString('en-US') + ' notes';
+    onStatus(line + (notes ? ' · press PLAY' : ''));
+    // too long for one link? say so now, not at SHARE
+    if (!notes) return;
+    const mine = take;
+    makeLink(events, end, settingsNow()).then(l => {
+      if (take !== mine || mine.link) return;
+      mine.link = l;
+      if (l.cut && !state.isPlay) onStatus(line + ' · ' + linkNote(l));
+    });
+  }
 
   // ── buttons ──
   btnRecord.addEventListener('click', () => { if (state.isRec) finishRec(); else startRec(); });

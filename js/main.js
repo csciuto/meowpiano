@@ -7,6 +7,7 @@ import { setSustain, initSustain, updateSustainUI } from './controls/sustain.js'
 import { setOctave, initOctaveButtons, onOctaveChange } from './controls/octave.js';
 import { initSettings } from './controls/loop.js';
 import { initPitchWheel, keyBendStart, keyBendStop, midiBend } from './controls/wheel.js';
+import { initTransport, loadSongFromLink } from './controls/transport.js';
 onOctaveChange(() => refreshDisplay());
 
 
@@ -95,6 +96,11 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     return;
   }
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    document.getElementById('btnRecord').click();
+    return;
+  }
   if (!choice && e.target.closest && e.target.closest('input')) return;   // sliders keep their own keys
   if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {          // ↑ / ↓: the pitch wheel
     keyBendStart(e.key === 'ArrowUp' ? 1 : -1);
@@ -174,10 +180,12 @@ initSustain();
 initOctaveButtons();
 initSettings();
 initPitchWheel();
+initTransport(refreshDisplay, setStatus);
 initVisualizer();
 initDecorations();
 
 // the opening hint, unless something already said more (a MIDI keyboard reconnecting, say)
 boot().then(async () => {
-  if (!document.getElementById('status').textContent) setStatus('click a key or press keyboard');
+  if (!(await loadSongFromLink()) && !document.getElementById('status').textContent) setStatus('click a key or press keyboard');
 });
+window.addEventListener('hashchange', () => loadSongFromLink());
